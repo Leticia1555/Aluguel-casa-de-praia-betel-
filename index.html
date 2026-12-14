@@ -1,0 +1,116 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casa de Praia Betel</title>
+<meta name="claude:search" content="Site de aluguel da Casa de Praia Betel, em Enseada dos Corais, Cabo de Santo Agostinho (PE). Tem fotos, pedido de reserva por WhatsApp e localização.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<!-- ===== Cabeçalho ===== -->
+<header><div><b>Casa de Praia Betel</b><a class="btn" href="#reserva">Reservar</a></div>
+</header>
+<main>
+
+<!-- ===== Destaque principal ===== -->
+<section class="top"><img src="fotos/piscina.jpg" alt="Piscina da casa"><div><h1>Seus dias de praia em Enseada dos Corais</h1>
+<p>Casa com piscina e churrasqueira em Cabo de Santo Agostinho, PE. Disponível para o Carnaval.</p>
+<a class="btn" href="#reserva">Pedir reserva</a></div>
+</section>
+
+<!-- ===== Comodidades ===== -->
+<h2>O que a casa oferece</h2>
+<ul>
+<li>Piscina e chuveirão</li>
+<li>Churrasqueira com pia</li>
+<li>Próxima à praia</li>
+<li>Varanda com rede e vista para o mar</li>
+<li>Quarto com ar-condicionado</li>
+<li>Cozinha com geladeira e fogão</li>
+<li>Micro-ondas e liquidificador</li>
+<li>Sala com TV e mesa de jantar</li>
+<li>Garagem</li>
+</ul>
+
+<!-- ===== Galeria ===== -->
+<h2>Fotos</h2>
+<div class="grid">
+<figure>
+  <img src="fotos/fachada-interna.jpg" alt="Fachada interna e rede">
+  <figcaption>Fachada interna e rede</figcaption>
+</figure>
+<figure>
+  <img src="fotos/frente.jpg" alt="Frente da casa">
+  <figcaption>Frente da casa</figcaption>
+</figure>
+<figure>
+  <img src="fotos/sala-estar.jpg" alt="Sala de estar">
+  <figcaption>Sala de estar</figcaption>
+</figure>
+<figure>
+  <img src="fotos/sala-jantar.jpg" alt="Sala de jantar">
+  <figcaption>Sala de jantar</figcaption>
+</figure>
+<figure>
+  <img src="fotos/cozinha.jpg" alt="Cozinha">
+  <figcaption>Cozinha</figcaption>
+</figure>
+<figure>
+  <img src="fotos/fogao.jpg" alt="Fogão e micro-ondas">
+  <figcaption>Fogão e micro-ondas</figcaption>
+</figure>
+<figure>
+  <img src="fotos/quarto-mar.jpg" alt="Quarto com vista para o mar">
+  <figcaption>Quarto com vista para o mar</figcaption>
+</figure>
+<figure>
+  <img src="fotos/quarto-casal.jpg" alt="Quarto de casal">
+  <figcaption>Quarto de casal</figcaption>
+</figure>
+<figure>
+  <img src="fotos/banheiro.jpg" alt="Banheiro">
+  <figcaption>Banheiro</figcaption>
+</figure>
+<figure>
+  <img src="fotos/area-coberta.jpg" alt="Área coberta">
+  <figcaption>Área coberta</figcaption>
+</figure></div>
+
+<!-- ===== Agenda ===== -->
+<h2>Agenda</h2>
+<div class="agenda">
+  <div class="mes">
+    <button type="button" id="ant" aria-label="Mês anterior">‹</button>
+    <b id="titulo" aria-live="polite"></b>
+    <button type="button" id="prox" aria-label="Próximo mês">›</button>
+  </div>
+  <div class="dias" id="dias"></div>
+</div>
+<p>Dias em vermelho e riscados estão indisponíveis. Confirme a data pelo WhatsApp.</p>
+
+<!-- ===== Reserva ===== -->
+<h2 id="reserva">Pedir reserva</h2>
+<form id="f">
+<label>Seu nome<input id="n" required autocomplete="name"></label>
+<label>Chegada<input id="c" type="date" required></label>
+<label>Saída<input id="s" type="date" required></label>
+<label>Quantas pessoas<input id="p" type="number" min="1" required></label>
+<label>Mensagem (opcional)<textarea id="m" rows="3"></textarea></label>
+<button class="btn">Enviar pelo WhatsApp</button>
+<div id="r" role="status"></div>
+</form>
+
+<!-- ===== Localização e contato ===== -->
+<h2>Localização</h2>
+<p>R. Vc Quarenta e Cinco, 13, Lot. Enseada dos Corais, Cabo de Santo Agostinho, PE, 54505-970</p>
+<a class="btn" target="_blank" rel="noopener" href="https://maps.app.goo.gl/qgTRXrKNN2EDLpb37?g_st=ac">Abrir no Google Maps</a>
+<p>WhatsApp: <a target="_blank" rel="noopener" href="https://wa.me/5519997959853">(19) 99795-9853</a></p>
+
+<!-- ===== Rodapé ===== -->
+<footer>Casa de Praia Betel, Cabo de Santo Agostinho, PE</footer>
+</main>
+<!-- ===== Janela da foto ampliada ===== -->
+<dialog id="d" onclick="this.close()"><img alt=""></dialog>
+
+<!-- ===== Botão flutuante do WhatsApp ===== -->
+<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/5519997959853?text=Ol%C3%A1!%20Quero%20saber%20sobre%20a%20Casa%20de%20Praia%20Betel.">WhatsApp</a>
+<script src="agenda.js"></script>
+<script src="script.js"></script>
+</body></html>
