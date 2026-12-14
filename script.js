@@ -14,7 +14,9 @@ $('c').min = $('s').min = hoje;
 $('c').onchange = () => ($('s').min = $('c').value);
 
 // ===== Agenda: desenha o mês e marca os dias alugados =====
-const alugado = (dia) => ALUGADOS.some(([inicio, fim]) => dia >= inicio && dia <= fim);
+const noPeriodo = (lista, dia) => lista.some(([inicio, fim]) => dia >= inicio && dia <= fim);
+const fechado = (dia) => noPeriodo(FECHADOS, dia);
+const alugado = (dia) => fechado(dia) || noPeriodo(ALUGADOS, dia);
 let mes = new Date(agora.getFullYear(), agora.getMonth(), 1);
 
 function desenhar() {
@@ -28,11 +30,21 @@ function desenhar() {
   const total = new Date(ano, m + 1, 0).getDate();
   for (let d = 1; d <= total; d++) {
     const data = `${ano}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    if (alugado(data)) html += `<span class="alugado" title="Indisponível" aria-label="${d}, indisponível">${d}</span>`;
+    if (alugado(data)) html += `<span class="alugado${fechado(data) ? ' fechado' : ''}" title="Indisponível" aria-label="${d}, indisponível">${d}</span>`;
     else html += `<span class="${data < hoje ? 'passado' : ''}">${d}</span>`;
   }
   $('dias').innerHTML = html;
 }
+
+// Lista, embaixo da agenda, os períodos agendados que ainda não terminaram
+function listarAgendados() {
+  const faixa = (lista, classe) => lista
+    .filter(([, fim]) => fim >= hoje)
+    .map(([inicio, fim]) => `<p class="${classe}"><b>Agendado:</b> ${br(inicio)} a ${br(fim)}</p>`);
+  const todas = [...faixa(FECHADOS, 'fechado'), ...faixa(ALUGADOS.slice().sort(), '')];
+  $('agendados').innerHTML = todas.join('');
+}
+listarAgendados();
 
 $('ant').onclick = () => { mes.setMonth(mes.getMonth() - 1); desenhar(); };
 $('prox').onclick = () => { mes.setMonth(mes.getMonth() + 1); desenhar(); };
