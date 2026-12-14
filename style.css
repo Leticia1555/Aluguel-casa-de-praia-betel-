@@ -292,5 +292,8 @@ footer {
 .mes button { font: inherit; font-size: 22px; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer; }
 .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
 .dias span { padding: 8px 0; border-radius: 8px; }
-.dias .alugado { background: #c62828; color: #fff; text-decoration: line-through; }
+.dias .alugado { background: #ef6c00; color: #fff; font-weight: 700; }
+.agendados p { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: #ef6c00; color: #fff; max-width: 460px; }
 .dias .passado { opacity: .35; }
+
+.dias .alugado.fechado, .agendados p.fechado { background: #c62828; }
