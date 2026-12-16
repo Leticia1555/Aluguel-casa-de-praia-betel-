@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex"> <!-- não aparece no Google -->
+  <title>Área do dono</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="restrito">
+  <h1>Área do dono</h1>
+
+  <!-- Login -->
+  <form id="login">
+    <label>Senha<input type="password" id="senha" autocomplete="current-password" required></label>
+    <button class="btn">Entrar</button>
+    <p id="erro" role="status"></p>
+  </form>
+
+  <!-- Painel (aparece depois do login) -->
+  <div id="dono" hidden>
+    <p>Depois de confirmar a reserva no WhatsApp, marque aqui as datas. Elas aparecem na agenda do site.</p>
+    <div class="dono-linha">
+      <label>Chegada<input type="date" id="di"></label>
+      <label>Saída<input type="date" id="df"></label>
+    </div>
+    <button type="button" class="btn" id="marcar">Marcar como alugado</button>
+    <p id="dono-msg" role="status"></p>
+    <ul id="lista"></ul>
+  </div>
+
+  <p><a href="/">Voltar ao site</a></p>
+</section>
+<script src="agenda.js"></script>
+<script src="painel.js"></script>
+</body>
+</html>
