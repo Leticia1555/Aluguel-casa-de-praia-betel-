@@ -1,6 +1,21 @@
-COMO COLOCAR NA VERCEL
+AGENDA AUTOMATICA NA VERCEL (sem banco de dados e sem senha)
 
-1. Envie esta pasta para um repositorio no GitHub e importe na Vercel (Add New > Project > Deploy).
-2. Na Vercel: Storage > Create > Upstash Redis (plano gratis) > conecte ao projeto.
-3. Faca um novo Deploy (Deployments > Redeploy).
-4. A area do dono fica em: seu-site.vercel.app/painel.html (nao ha link para ela no site).
+Como funciona: ao marcar uma data no painel, o site salva o arquivo agenda.json
+no seu proprio repositorio do GitHub. A agenda do site le esse arquivo na hora.
+Nao precisa copiar nada.
+
+CONFIGURAR (uma vez so):
+1. GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate.
+   - Repository access: apenas o repositorio do site.
+   - Permissions > Contents: Read and write.
+   - Copie o token (nao compartilhe com ninguem).
+2. Vercel > seu projeto > Settings > Environment Variables. Crie:
+   GITHUB_TOKEN  = o token copiado
+   GITHUB_REPO   = seu-usuario/nome-do-repositorio
+   (opcional) GITHUB_BRANCH = main  (se a branch tiver outro nome)
+3. Deployments > Redeploy.
+
+USAR: abra seu-site.vercel.app/painel.html e marque as datas. Pronto.
+Cada alteracao gera um commit "Atualiza agenda" e a Vercel republica o site; isso e normal.
+Enquanto nada for salvo, vale a lista padrao do agenda.js.
+ATENCAO: sem senha, quem souber o endereco do painel consegue alterar as datas. Nao divulgue o link.
