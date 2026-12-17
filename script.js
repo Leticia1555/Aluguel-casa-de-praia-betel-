@@ -1,4 +1,3 @@
-
 // Atalho para buscar um elemento pelo id
 const $ = (id) => document.getElementById(id);
 
