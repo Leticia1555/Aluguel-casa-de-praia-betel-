@@ -81,3 +81,15 @@ document.querySelectorAll('figure img').forEach((foto) => {
     janela.showModal();
   };
 });
+
+// ===== Agenda online: busca os dias alugados salvos no servidor =====
+// Se ainda não há nada salvo, mantém a lista padrão do agenda.js
+fetch('/api/agenda')
+  .then((r) => r.json())
+  .then((lista) => {
+    if (!Array.isArray(lista)) return;
+    ALUGADOS.length = 0;
+    ALUGADOS.push(...lista);
+    desenhar();
+  })
+  .catch(() => {}); // sem internet/servidor: fica com a lista padrão

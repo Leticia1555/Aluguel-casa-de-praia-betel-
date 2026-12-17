@@ -10,20 +10,16 @@
 <body>
 <section id="restrito">
   <h1>Área do dono</h1>
-  <p>Marque as datas alugadas, copie o texto gerado e cole no arquivo <b>agenda.js</b> no GitHub. O site se atualiza sozinho em cerca de 1 minuto.</p>
 
   <div id="dono">
+    <p>Depois de confirmar a reserva no WhatsApp, marque aqui as datas. Elas aparecem na agenda do site.</p>
     <div class="dono-linha">
       <label>Chegada<input type="date" id="di"></label>
       <label>Saída<input type="date" id="df"></label>
     </div>
-    <button type="button" class="btn" id="marcar">Adicionar reserva</button>
+    <button type="button" class="btn" id="marcar">Marcar como alugado</button>
     <p id="dono-msg" role="status"></p>
     <ul id="lista"></ul>
-
-    <h2>Texto para colar no agenda.js</h2>
-    <textarea id="codigo" rows="10" readonly></textarea>
-    <button type="button" class="btn" id="copiar">Copiar texto</button>
   </div>
 
   <p><a href="/">Voltar ao site</a></p>

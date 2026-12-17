@@ -1,7 +1,6 @@
 COMO COLOCAR NA VERCEL
 
-1. Envie esta pasta para um repositório no GitHub e importe na Vercel (Add New > Project > Deploy).
+1. Envie esta pasta para um repositorio no GitHub e importe na Vercel (Add New > Project > Deploy).
 2. Na Vercel: Storage > Create > Upstash Redis (plano gratis) > conecte ao projeto.
-3. Na Vercel: Settings > Environment Variables > crie ADMIN_PASSWORD com a senha que voce quiser.
-4. Faca um novo Deploy (Deployments > Redeploy).
-5. A area do dono fica em: seu-site.vercel.app/painel.html (nao ha link para ela no site).
+3. Faca um novo Deploy (Deployments > Redeploy).
+4. A area do dono fica em: seu-site.vercel.app/painel.html (nao ha link para ela no site).
