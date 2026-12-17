@@ -82,9 +82,9 @@ document.querySelectorAll('figure img').forEach((foto) => {
   };
 });
 
-// ===== Agenda online: busca os dias alugados salvos no servidor =====
+// ===== Agenda online: busca os dias alugados salvos no projeto do painel =====
 // Se ainda não há nada salvo, mantém a lista padrão do agenda.js
-fetch('/api/agenda')
+fetch('https://aluguel-de-casa-de-praia-betel.vercel.app/api/agenda')
   .then((r) => r.json())
   .then((lista) => {
     if (!Array.isArray(lista)) return;
