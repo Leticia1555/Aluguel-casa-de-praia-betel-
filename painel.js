@@ -1,15 +1,13 @@
-// Página do dono: edição dos dias alugados
+// Página do dono: edição dos dias alugados (salva automaticamente via /api/agenda)
 const $ = (id) => document.getElementById(id);
 const br = (d) => d.split('-').reverse().join('/');
 
-// Envia a lista para o servidor
-async function enviar(corpo) {
-  const r = await fetch('/api/agenda', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(corpo),
-  });
-  return r.ok;
+async function carregar() {
+  try {
+    const salvo = await (await fetch('/api/agenda')).json();
+    if (Array.isArray(salvo)) { ALUGADOS.length = 0; ALUGADOS.push(...salvo); }
+  } catch {}
+  listar();
 }
 
 function listar() {
@@ -19,6 +17,7 @@ function listar() {
     const texto = document.createElement('span');
     texto.textContent = `${br(inicio)} a ${br(fim)}`;
     const botao = document.createElement('button');
+    botao.type = 'button';
     botao.textContent = 'Remover';
     botao.onclick = () => salvar(() => ALUGADOS.splice(i, 1));
     item.append(texto, botao);
@@ -29,16 +28,18 @@ function listar() {
 async function salvar(alterar) {
   alterar();
   ALUGADOS.sort();
-  $('dono-msg').textContent = (await enviar({ alugados: ALUGADOS })) ? 'Salvo!' : 'Não foi possível salvar.';
-  listar();
+  let status = 0;
+  try {
+    status = (await fetch('/api/agenda', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ alugados: ALUGADOS }),
+    })).status;
+  } catch {}
+  if (status === 200) { $('dono-msg').textContent = 'Salvo! Já aparece na agenda do site.'; listar(); return; }
+  $('dono-msg').textContent = 'Não foi possível salvar.';
+  carregar(); // desfaz a alteração na tela
 }
-
-// Ao abrir a página, carrega as datas já salvas
-(async () => {
-  const salvo = await (await fetch('/api/agenda')).json();
-  if (Array.isArray(salvo)) { ALUGADOS.length = 0; ALUGADOS.push(...salvo); }
-  listar();
-})();
 
 $('marcar').onclick = () => {
   const chegada = $('di').value;
@@ -48,3 +49,5 @@ $('marcar').onclick = () => {
   ultimo.setUTCDate(ultimo.getUTCDate() - 1);
   salvar(() => ALUGADOS.push([chegada, ultimo.toISOString().slice(0, 10)]));
 };
+
+carregar();
