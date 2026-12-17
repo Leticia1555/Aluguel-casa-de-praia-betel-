@@ -1,53 +1,89 @@
-// Página do dono: edição dos dias alugados (salva automaticamente via /api/agenda)
+// Página de administração. A proteção real precisa ser feita no servidor.
 const $ = (id) => document.getElementById(id);
-const br = (d) => d.split('-').reverse().join('/');
+const br = (data) => data.split('-').reverse().join('/');
+
+function validarLista(lista) {
+  return Array.isArray(lista) && lista.every((item) =>
+    Array.isArray(item) && item.length === 2 &&
+    /^\d{4}-\d{2}-\d{2}$/.test(item[0]) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(item[1]) &&
+    item[1] >= item[0]
+  );
+}
 
 async function carregar() {
-  try {
-    const salvo = await (await fetch('/api/agenda')).json();
-    if (Array.isArray(salvo)) { ALUGADOS.length = 0; ALUGADOS.push(...salvo); }
-  } catch {}
-  listar();
+  const resposta = await fetch('/api/agenda');
+  if (!resposta.ok) throw new Error(`Falha ao carregar (HTTP ${resposta.status})`);
+  const dados = await resposta.json();
+  const lista = Array.isArray(dados) ? dados : dados?.alugados;
+  if (!validarLista(lista)) throw new Error('A API retornou uma lista de datas inválida.');
+  ALUGADOS.splice(0, ALUGADOS.length, ...lista);
+}
+
+async function enviar() {
+  const resposta = await fetch('/api/agenda', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ alugados: ALUGADOS }),
+  });
+  if (!resposta.ok) throw new Error(`Falha ao salvar (HTTP ${resposta.status})`);
 }
 
 function listar() {
-  $('lista').innerHTML = '';
-  ALUGADOS.forEach(([inicio, fim], i) => {
+  $('lista').replaceChildren();
+  ALUGADOS.forEach(([inicio, fim], indice) => {
     const item = document.createElement('li');
     const texto = document.createElement('span');
     texto.textContent = `${br(inicio)} a ${br(fim)}`;
     const botao = document.createElement('button');
     botao.type = 'button';
     botao.textContent = 'Remover';
-    botao.onclick = () => salvar(() => ALUGADOS.splice(i, 1));
+    botao.addEventListener('click', () => salvar(() => ALUGADOS.splice(indice, 1)));
     item.append(texto, botao);
     $('lista').append(item);
   });
 }
 
 async function salvar(alterar) {
+  const anterior = ALUGADOS.map((periodo) => [...periodo]);
   alterar();
-  ALUGADOS.sort();
-  let status = 0;
+  ALUGADOS.sort((a, b) => a[0].localeCompare(b[0]));
   try {
-    status = (await fetch('/api/agenda', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ alugados: ALUGADOS }),
-    })).status;
-  } catch {}
-  if (status === 200) { $('dono-msg').textContent = 'Salvo! Já aparece na agenda do site.'; listar(); return; }
-  $('dono-msg').textContent = 'Não foi possível salvar.';
-  carregar(); // desfaz a alteração na tela
+    await enviar();
+    $('dono-msg').textContent = 'Salvo com sucesso.';
+  } catch (erro) {
+    ALUGADOS.splice(0, ALUGADOS.length, ...anterior);
+    $('dono-msg').textContent = `${erro.message}. As alterações foram desfeitas.`;
+  }
+  listar();
 }
 
-$('marcar').onclick = () => {
+(async () => {
+  try {
+    await carregar();
+    listar();
+    $('dono-msg').textContent = '';
+  } catch (erro) {
+    $('dono-msg').textContent = `${erro.message}. Verifique se o servidor da agenda está configurado.`;
+  }
+})();
+
+$('marcar').addEventListener('click', () => {
   const chegada = $('di').value;
   const saida = $('df').value;
-  if (!chegada || !saida || saida <= chegada) { $('dono-msg').textContent = 'Escolha a chegada e uma saída depois dela.'; return; }
-  const ultimo = new Date(saida + 'T00:00:00Z'); // o dia da saída fica livre
-  ultimo.setUTCDate(ultimo.getUTCDate() - 1);
-  salvar(() => ALUGADOS.push([chegada, ultimo.toISOString().slice(0, 10)]));
-};
+  if (!chegada || !saida || saida <= chegada) {
+    $('dono-msg').textContent = 'Escolha a chegada e uma saída depois dela.';
+    return;
+  }
 
-carregar();
+  const ultimoDia = new Date(`${saida}T12:00:00`);
+  ultimoDia.setDate(ultimoDia.getDate() - 1);
+  const ultimo = `${ultimoDia.getFullYear()}-${String(ultimoDia.getMonth()+1).padStart(2,'0')}-${String(ultimoDia.getDate()).padStart(2,'0')}`;
+
+  const conflito = ALUGADOS.some(([inicio, fim]) => chegada <= fim && ultimo >= inicio);
+  if (conflito) {
+    $('dono-msg').textContent = 'Esse período se sobrepõe a uma data já marcada.';
+    return;
+  }
+  salvar(() => ALUGADOS.push([chegada, ultimo]));
+});
