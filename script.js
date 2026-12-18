@@ -1,99 +1,105 @@
-// Funções da página pública
+
+// Atalho para buscar um elemento pelo id
 const $ = (id) => document.getElementById(id);
+
+// Converte a data de AAAA-MM-DD para DD/MM/AAAA
 const br = (data) => data.split('-').reverse().join('/');
-const hoje = new Date();
-const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
 
-$('c').min = hojeISO;
-$('s').min = hojeISO;
-$('c').addEventListener('change', () => {
-  $('s').min = $('c').value || hojeISO;
-  if ($('s').value && $('s').value <= $('c').value) $('s').value = '';
-});
+// ===== Lista de dias alugados (vem do agenda.js e do servidor) =====
+// Se o agenda.js faltar ou vier estragado, a agenda abre normalmente, só sem dias bloqueados.
+const dataOk = (t) => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t);
+const parOk = (p) => Array.isArray(p) && p.length === 2 && dataOk(p[0]) && dataOk(p[1]);
+const AGENDA = typeof ALUGADOS !== 'undefined' && Array.isArray(ALUGADOS) ? ALUGADOS.filter(parOk) : [];
 
-const alugado = (dia) => ALUGADOS.some(([inicio, fim]) => dia >= inicio && dia <= fim);
-let mes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+// ===== Datas: não permite escolher dias que já passaram =====
+const agora = new Date();
+const hoje = new Date(agora - agora.getTimezoneOffset() * 60000)
+  .toISOString()
+  .slice(0, 10);
+$('c').min = $('s').min = hoje;
+$('c').onchange = () => ($('s').min = $('c').value);
+
+// ===== Agenda: desenha o mês e marca os dias alugados =====
+const alugado = (dia) => AGENDA.some(([inicio, fim]) => dia >= inicio && dia <= fim);
+let mes = new Date(agora.getFullYear(), agora.getMonth(), 1);
 
 function desenhar() {
+  try { desenharMes(); } catch (e) { $('dias').textContent = 'Não foi possível carregar a agenda. Confirme a data pelo WhatsApp.'; }
+}
+
+function desenharMes() {
   const ano = mes.getFullYear();
   const m = mes.getMonth();
   $('titulo').textContent = mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
   let html = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d) => `<b>${d}</b>`).join('');
-  html += '<span aria-hidden="true"></span>'.repeat(mes.getDay());
+  html += '<span></span>'.repeat(mes.getDay()); // espaços antes do dia 1
 
   const total = new Date(ano, m + 1, 0).getDate();
   for (let d = 1; d <= total; d++) {
     const data = `${ano}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (alugado(data)) html += `<span class="alugado" title="Indisponível" aria-label="${d}, indisponível">${d}</span>`;
-    else html += `<span class="${data < hojeISO ? 'passado' : ''}">${d}</span>`;
+    else html += `<span class="${data < hoje ? 'passado' : ''}">${d}</span>`;
   }
   $('dias').innerHTML = html;
 }
 
-$('ant').addEventListener('click', () => { mes.setMonth(mes.getMonth() - 1); desenhar(); });
-$('prox').addEventListener('click', () => { mes.setMonth(mes.getMonth() + 1); desenhar(); });
+$('ant').onclick = () => { mes.setMonth(mes.getMonth() - 1); desenhar(); };
+$('prox').onclick = () => { mes.setMonth(mes.getMonth() + 1); desenhar(); };
 desenhar();
 
-$('f').addEventListener('submit', (evento) => {
+// ===== Reserva: monta a mensagem e abre o WhatsApp =====
+$('f').onsubmit = (evento) => {
   evento.preventDefault();
-  const chegada = $('c').value;
-  const saida = $('s').value;
 
-  if (!chegada || !saida || chegada < hojeISO || saida <= chegada) {
-    $('r').textContent = 'Confira as datas: a chegada não pode ser no passado e a saída deve ser depois da chegada.';
+  if ($('s').value <= $('c').value) {
+    $('r').textContent = 'A saída precisa ser depois da chegada.';
     return;
   }
 
-  // A saída é o dia da desocupação; não conta como noite alugada.
-  for (let d = new Date(`${chegada}T12:00:00`); d < new Date(`${saida}T12:00:00`); d.setDate(d.getDate() + 1)) {
-    const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if (alugado(dia)) {
+  // Bloqueia o pedido se alguma noite já estiver alugada
+  for (let d = new Date($('c').value); d < new Date($('s').value); d.setUTCDate(d.getUTCDate() + 1)) {
+    if (alugado(d.toISOString().slice(0, 10))) {
       $('r').textContent = 'Há dias indisponíveis nesse período. Veja a agenda e escolha outras datas.';
       return;
     }
   }
 
   const mensagem = [
-    `Olá! Sou ${$('n').value.trim()}. Quero reservar a Casa de Praia Betel.`,
-    `Chegada: ${br(chegada)}`,
-    `Saída: ${br(saida)}`,
+    `Olá! Sou ${$('n').value}. Quero reservar a Casa de Praia Betel.`,
+    `Chegada: ${br($('c').value)}`,
+    `Saída: ${br($('s').value)}`,
     `Pessoas: ${$('p').value}`,
-    $('m').value.trim(),
-  ].filter(Boolean).join('\n');
+    $('m').value,
+  ].join('\n');
 
+  // Para trocar o número, altere aqui e nos links wa.me do HTML
   const url = 'https://wa.me/5519997959853?text=' + encodeURIComponent(mensagem);
-  const link = document.createElement('a');
-  link.className = 'btn';
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.href = url;
-  link.textContent = 'Abrir conversa no WhatsApp';
-  $('r').replaceChildren(link);
+
+  // Link reserva, caso o navegador bloqueie a nova janela
+  $('r').innerHTML = '<a class="btn" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>';
+  $('r').firstChild.href = url;
   window.open(url, '_blank', 'noopener');
-});
+};
 
+// ===== Galeria: toque na foto para ampliar =====
 document.querySelectorAll('figure img').forEach((foto) => {
-  foto.addEventListener('click', () => {
+  foto.onclick = () => {
     const janela = $('d');
-    janela.querySelector('img').src = foto.src;
-    janela.querySelector('img').alt = foto.alt;
+    janela.firstChild.src = foto.src;
+    janela.firstChild.alt = foto.alt;
     janela.showModal();
-  });
+  };
 });
 
-// A API deve responder GET com um array de períodos ou { alugados: [...] }.
+// ===== Agenda online: busca os dias alugados salvos no servidor =====
+// Se ainda não há nada salvo, mantém a lista padrão do agenda.js
 fetch('/api/agenda')
-  .then((r) => {
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
-  })
-  .then((dados) => {
-    const lista = Array.isArray(dados) ? dados : dados?.alugados;
+  .then((r) => r.json())
+  .then((lista) => {
     if (!Array.isArray(lista)) return;
-    ALUGADOS.splice(0, ALUGADOS.length, ...lista);
+    AGENDA.length = 0;
+    AGENDA.push(...lista.filter(parOk));
     desenhar();
   })
-  .catch(() => {
-    // Mantém as datas locais de agenda.js se a API estiver indisponível.
-  });
+  .catch(() => {}); // sem internet/servidor: fica com a lista padrão
